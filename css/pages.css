@@ -376,3 +376,59 @@
 .pb-text { min-width: 0; }
 @media (max-width: 460px) { .pb-meta { display: none; } }
 @media (prefers-reduced-motion: reduce) { .lb-orb { animation: none; } }
+
+/* Call to action inside the "next class" card when the professor has no classes */
+.hero-next .hn-btn { margin-top: 14px; align-self: flex-start; }
+
+/* ---------- Per-class planning on the Painel ---------- */
+button.hero-next, button.ti-body { font: inherit; text-align: left; cursor: pointer; }
+button.hero-next { width: 100%; align-items: stretch; }
+button.ti-body { display: block; width: 100%; padding: 0; border: 0; background: none; }
+.hn-note {
+  display: flex; gap: 8px; align-items: flex-start;
+  margin-top: 4px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(255, 255, 255, .1); color: #fff; font-size: .88rem; line-height: 1.4;
+}
+.hn-note svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 2px; color: #F7B267; }
+.hn-note span { display: grid; gap: 2px; min-width: 0; }
+.hn-note span span { color: #DCE3F5; white-space: pre-line; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ti-note, .ti-plan {
+  display: flex; gap: 6px; align-items: flex-start;
+  margin-top: 6px; font-size: .84rem; line-height: 1.4;
+}
+.ti-note { padding: 8px 10px; border-radius: 10px; background: var(--accent-soft); color: var(--text); }
+.ti-note > span { display: grid; gap: 2px; min-width: 0; }
+.ti-acts { color: var(--text-muted); white-space: pre-line; }
+.ti-note svg, .ti-plan svg { flex: 0 0 auto; width: 15px; height: 15px; margin-top: 2px; color: var(--accent-ink); }
+.ti-plan { color: var(--accent-ink); font-weight: 700; }
+.ti-body:hover .ti-plan { text-decoration: underline; }
+
+/* ---------- Painel: "Como usar em 3 passos" ---------- */
+.guide { padding: 18px 20px; }
+.guide-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.guide-head h2 { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.05rem; }
+.guide-head h2 svg { width: 18px; height: 18px; color: var(--accent-ink); }
+.guide-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.guide-step {
+  display: flex; gap: 12px; align-items: flex-start; height: 100%;
+  padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--surface-2); color: var(--text); text-decoration: none;
+}
+.guide-step:hover { border-color: var(--primary); }
+.gs-n {
+  display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%;
+  background: var(--primary); color: var(--on-primary); font-weight: 800; font-size: .9rem;
+}
+.gs-text { display: grid; gap: 3px; min-width: 0; }
+.gs-text strong { display: flex; align-items: center; gap: 6px; }
+.gs-text strong svg { width: 16px; height: 16px; color: var(--accent-ink); }
+.gs-text > span { font-size: .86rem; color: var(--text-muted); line-height: 1.4; }
+@media (max-width: 900px) { .guide-steps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 767px) {
+  /* Printing from a phone is rare: keep the plan picker first */
+  .page-actions [data-print] { display: none; }
+}
+.guide { margin-bottom: 22px; }
+@media (max-width: 767px) {
+  .page-actions:has(> [data-print]:only-child) { display: none; }
+}

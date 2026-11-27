@@ -829,3 +829,30 @@ th[aria-sort] .th-sort svg { opacity: 1; color: var(--accent-ink); }
 .sheet-grid .sheet-link { padding: 10px; font-size: .9rem; }
 
 .logo-img { display: block; max-width: 100%; height: auto; }
+
+/* ---------- Minhas Aulas: link to the lesson plan inside a row ---------- */
+.plan-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-ink);
+  font-size: .82rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.plan-link svg { width: 15px; height: 15px; }
+.plan-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.sheet-list + .sheet-title { margin-top: 14px; }
+
+/* ---------- "Planejar aula" side panel ---------- */
+.aula-ctx { display: grid; gap: 10px; margin-bottom: 18px; }
+.aula-when, .aula-where { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.aula-when svg { width: 17px; height: 17px; color: var(--accent-ink); }
+.aula-where { font-weight: 500; color: var(--text-muted); }
+.aula-etapa { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: .88rem; }
+.aula-etapa > span { color: var(--text-muted); }
+.aula-etapa-label { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.aula-etapa-label svg { width: 14px; height: 14px; }
+.aula-etapa .linkish { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+.aula-etapa .linkish svg { width: 14px; height: 14px; }
+.aula-etapa .linkish:hover { text-decoration: underline; }
+.btn-danger-ghost { --btn-bg: transparent; --btn-border: transparent; --btn-fg: var(--danger-ink); box-shadow: none; }
+.btn-danger-ghost:hover { --btn-bg: var(--danger-soft); border-color: transparent; box-shadow: none; }
+.footer-spacer { margin-right: auto; }

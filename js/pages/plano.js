@@ -100,6 +100,34 @@ TC.pages = TC.pages || {};
       '</dl></section>';
   }
 
+  /** Next classes of this subject/turma (from now on), each one can be planned. */
+  function nextClasses(a, prof) {
+    var D = TC.domain;
+    var now = U.now(), todayIso = U.toISO(now), nowMin = now.getHours() * 60 + now.getMinutes();
+    var out = [];
+    for (var w = 0; w < 6 && out.length < 4; w++) {
+      D.aulasNaSemana(prof.id, U.addDays(U.startOfWeek(now), w * 7)).forEach(function (x) {
+        if (x.aloc.id !== a.id || out.length >= 4) return;
+        if (x.iso < todayIso || (x.iso === todayIso && U.toMin(x.fim) <= nowMin)) return;
+        out.push(x);
+      });
+    }
+    var head = '<div class="card-head"><h2 id="nc-title"><span class="h-icon">' + I('edit') + '</span>Próximas aulas</h2>' +
+      '<span class="card-sub">Clique em uma aula para anotar o que você vai fazer nela</span></div>';
+    var body = out.length
+      ? '<ul class="nc-list">' + out.map(function (x) {
+          var n = TC.aulaDia.nota(x);
+          var today = x.iso === todayIso;
+          return '<li><button type="button" class="nc-item' + (n ? ' has-note' : '') + '" data-aula="' + TC.aulaDia.attr(x) + '">' +
+            '<span class="nc-date"><strong>' + x.date.getDate() + '</strong><span>' + (today ? 'Hoje' : U.DIAS_CURTOS[x.dia]) + '</span></span>' +
+            '<span class="nc-body"><span class="nc-time">' + I('clock') + x.inicio + '–' + x.fim + ' · ' + esc(x.sala) + '</span>' +
+            (n ? '<span class="nc-note">' + I('edit') + esc(n.tema) + '</span>' : '<span class="nc-plan">' + I('plus') + 'Planejar esta aula</span>') +
+            '</span></button></li>';
+        }).join('') + '</ul>'
+      : '<p class="nc-empty">' + I('info') + 'Não há próximas aulas desta matéria no período letivo.</p>';
+    return '<section class="card next-classes no-print" aria-labelledby="nc-title">' + head + '<div class="card-body">' + body + '</div></section>';
+  }
+
   function stat(icon, label, value, sub) {
     return '<div class="ps-stat"><dt>' + I(icon) + label + '</dt><dd><strong>' + esc(value) + '</strong><span>' + esc(sub) + '</span></dd></div>';
   }
@@ -177,16 +205,16 @@ TC.pages = TC.pages || {};
     var prof = TC.app.currentProf();
     var alocs = myAlocs(prof.id);
     var head = TC.ui.pageHead({
-      eyebrow: 'Planejamento', eyebrowIcon: 'bookOpen', title: 'Plano de Aula',
+      eyebrow: 'Meu planejamento', eyebrowIcon: 'bookOpen', title: 'Plano de Aula',
       lead: 'Consulte seu plano organizado por curso e matéria, semana a semana.',
       actions: alocs.length ? '<button type="button" class="btn" data-print>' + I('printer') + 'Imprimir ou salvar PDF</button>' : ''
     });
 
     if (!alocs.length) {
       root.innerHTML = head + '<section class="card">' + TC.ui.emptyState({
-        illus: 'book', title: 'Nenhuma matéria atribuída a você ainda',
-        text: 'Quando a coordenação atribuir matérias e turmas ao seu perfil, o plano de aula de cada uma aparecerá aqui.',
-        action: '<a class="btn" href="#/materias">' + I('book') + 'Ver matérias cadastradas</a>'
+        illus: 'book', title: 'Você ainda não tem aulas',
+        text: 'Adicione a matéria e a turma que você leciona, com a sala e os horários. Depois volte aqui para montar o plano de aula semana a semana.',
+        action: '<a class="btn btn-primary" href="#/aulas?new=1">' + I('plus') + 'Adicionar minha primeira aula</a>'
       }) + '</section>';
       return;
     }
@@ -197,7 +225,7 @@ TC.pages = TC.pages || {};
       var opts = resolve(alocs, query);
       query = {};
       var a = D.alocacao(sel.alocId);
-      var body = '<div class="plan-body">' + summary(a, prof) + timeline(a) + '</div>';
+      var body = '<div class="plan-body">' + summary(a, prof) + nextClasses(a, prof) + timeline(a) + '</div>';
       if (bodyOnly && root.querySelector('.plan-picker')) {
         var pk = root.querySelector('.plan-picker');
         pk.outerHTML = picker(opts);
@@ -234,6 +262,12 @@ TC.pages = TC.pages || {};
     }
 
     root.addEventListener('click', function (e) {
+      var nc = e.target.closest('[data-aula]');
+      if (nc) {
+        var aula = TC.aulaDia.find(prof.id, nc.getAttribute('data-aula'));
+        if (aula) TC.aulaDia.open(aula, function () { paint(); });
+        return;
+      }
       var tab = e.target.closest('[data-curso]');
       if (tab) {
         var cid = tab.getAttribute('data-curso');

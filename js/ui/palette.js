@@ -13,12 +13,15 @@ window.TC = window.TC || {};
     var items = [
       { group: 'Páginas', icon: 'dashboard', title: 'Painel', sub: 'Resumo da sua semana', href: '#/painel' },
       { group: 'Páginas', icon: 'bookOpen', title: 'Plano de Aula', sub: 'Plano por curso e matéria', href: '#/plano' },
-      { group: 'Páginas', icon: 'calendar', title: 'Agenda Semanal', sub: 'Aulas previstas na semana', href: '#/agenda' }
+      { group: 'Páginas', icon: 'calendar', title: 'Agenda Semanal', sub: 'Aulas previstas na semana', href: '#/agenda' },
+      { group: 'Páginas', icon: 'clock', title: 'Minhas Aulas', sub: 'Matérias, turmas e horários que você leciona', href: '#/aulas', keywords: 'alocacao atribuir lecionar horario' }
     ];
     TC.app.CADASTROS.forEach(function (k) {
       var c = TC.entities[k];
       items.push({ group: 'Páginas', icon: c.icon, title: c.title, sub: 'Lista de ' + c.title.toLowerCase(), href: '#/' + k });
     });
+    items.push({ group: 'Ações', icon: 'plus', title: 'Nova aula', sub: 'Adicionar matéria e turma que você leciona', href: '#/aulas?new=1', keywords: 'cadastrar criar adicionar alocar' });
+    items.push({ group: 'Ações', icon: 'info', title: 'Mostrar guia de uso', sub: 'Os 3 passos para usar o Teacher Class', run: function () { TC.store.pref.set('guide-hidden', '0'); TC.router.go('#/painel'); TC.app.refresh(); }, keywords: 'ajuda como usar tutorial' });
     TC.app.CADASTROS.forEach(function (k) {
       var c = TC.entities[k];
       var novo = c.gender === 'f' ? 'Nova ' : 'Novo ';
@@ -40,7 +43,7 @@ window.TC = window.TC || {};
 
   function search(q) {
     var nq = U.normalize(q);
-    if (!nq) return baseItems().filter(function (i) { return i.group === 'Páginas' || i.title.indexOf('Novo curso') === 0 || i.title.indexOf('Nova matéria') === 0; }).slice(0, 9);
+    if (!nq) return baseItems().filter(function (i) { return i.group === 'Páginas' || i.title === 'Nova aula' || i.title.indexOf('Novo curso') === 0; }).slice(0, 12);
     var terms = nq.split(/\s+/);
     function score(i) {
       var hay = U.normalize(i.title + ' ' + (i.sub || '') + ' ' + (i.keywords || ''));
