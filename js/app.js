@@ -12,7 +12,8 @@ window.TC = window.TC || {};
   var MAIN_NAV = [
     { path: '/painel', label: 'Painel', icon: 'dashboard' },
     { path: '/plano', label: 'Plano de Aula', icon: 'bookOpen' },
-    { path: '/agenda', label: 'Agenda Semanal', icon: 'calendar' }
+    { path: '/agenda', label: 'Agenda Semanal', icon: 'calendar' },
+    { path: '/aulas', label: 'Minhas Aulas', icon: 'clock' }
   ];
   var CADASTROS = ['cursos', 'materias', 'turmas', 'periodos', 'alunos', 'professores'];
 
@@ -57,7 +58,9 @@ window.TC = window.TC || {};
     var btn = function (act, icon, label) {
       return '<li><button type="button" class="sheet-link" data-act="' + act + '"><span class="sl-icon">' + I(icon) + '</span>' + esc(label) + '</button></li>';
     };
-    var body = '<p class="sheet-title">Cadastros</p><ul class="sheet-list sheet-grid">' +
+    var body = '<p class="sheet-title">Meu planejamento</p><ul class="sheet-list">' +
+      link('/aulas', 'clock', 'Minhas Aulas') + '</ul>' +
+      '<p class="sheet-title">Cadastros da instituição</p><ul class="sheet-list sheet-grid">' +
       CADASTROS.map(function (k) { var c = TC.entities[k]; return link('/' + k, c.icon, c.title); }).join('') + '</ul>' +
       '<div class="sheet-sep" role="separator"></div><ul class="sheet-list">' +
       btn('search', 'search', 'Buscar') +
@@ -104,8 +107,9 @@ window.TC = window.TC || {};
       '<a class="brand" href="#/painel" aria-label="Teacher Class — ir para o painel"><span class="brand-mark">' + TC.ui.logoMark() + '</span>' +
       '<span class="brand-text"><span class="brand-name">Teacher Class</span><span class="brand-tag">Aprender <b aria-hidden="true">·</b> Ensinar <b aria-hidden="true">·</b> Organizar</span></span></a>' +
       '<nav aria-label="Navegação principal">' +
-      '<ul class="nav-list">' + MAIN_NAV.map(function (n) { return navLink(n.path, n.icon, n.label); }).join('') + '</ul>' +
-      '<p class="nav-group-label" id="nav-cad-label">Cadastros</p>' +
+      '<p class="nav-group-label" id="nav-me-label">Meu planejamento</p>' +
+      '<ul class="nav-list" aria-labelledby="nav-me-label">' + MAIN_NAV.map(function (n) { return navLink(n.path, n.icon, n.label); }).join('') + '</ul>' +
+      '<p class="nav-group-label" id="nav-cad-label">Cadastros da instituição</p>' +
       '<ul class="nav-list" aria-labelledby="nav-cad-label">' + CADASTROS.map(function (k) {
         var c = TC.entities[k]; return navLink('/' + k, c.icon, c.title, S.count(c.collection));
       }).join('') + '</ul></nav>' +
@@ -161,6 +165,8 @@ window.TC = window.TC || {};
       var active = target === path || (a.classList.contains('bn-link') && target === '/cursos' && isCad);
       if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
+    var more = document.querySelector('.bn-link[data-act="more"]');
+    if (more) { if (path === '/aulas') more.setAttribute('aria-current', 'page'); else more.removeAttribute('aria-current'); }
   }
 
   function updateCounts() {
@@ -175,6 +181,7 @@ window.TC = window.TC || {};
     if (path === '/painel') return { title: 'Painel', render: TC.pages.painel };
     if (path === '/plano') return { title: 'Plano de Aula', render: TC.pages.plano };
     if (path === '/agenda') return { title: 'Agenda Semanal', render: TC.pages.agenda };
+    if (path === '/aulas') return { title: 'Minhas Aulas', render: function (root, q) { TC.crud.render(root, 'aulas', q); } };
     var key = path.slice(1);
     if (CADASTROS.indexOf(key) >= 0) {
       return { title: TC.entities[key].title, render: function (root, q) { TC.crud.render(root, key, q); } };

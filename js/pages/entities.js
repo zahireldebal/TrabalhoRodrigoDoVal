@@ -260,5 +260,98 @@ window.TC = window.TC || {};
     }
   };
 
+  /* ---------- Minhas Aulas (matéria × turma do professor conectado) ---------- */
+  function materiaOptions() {
+    return D.materiasSorted().map(function (m) {
+      var c = D.curso(m.cursoId);
+      return { value: m.id, label: m.nome, group: c ? c.codigo + ' — ' + c.nome : 'Sem curso' };
+    });
+  }
+  function me() { return TC.app.currentProf(); }
+  function overlaps(a, b) {
+    return Number(a.dia) === Number(b.dia) && U.toMin(a.inicio) < U.toMin(b.fim) && U.toMin(b.inicio) < U.toMin(a.fim);
+  }
+  /** First clash between the new schedule and the classes in `others`, or null. */
+  function clash(horarios, others) {
+    for (var i = 0; i < horarios.length; i++) {
+      for (var j = 0; j < others.length; j++) {
+        var hit = (others[j].horarios || []).filter(function (h) { return overlaps(horarios[i], h); })[0];
+        if (hit) return { aloc: others[j], h: hit };
+      }
+    }
+    return null;
+  }
+
+  E.aulas = {
+    collection: 'alocacoes', title: 'Minhas Aulas', singular: 'aula', pluralLabel: 'aulas', gender: 'f', icon: 'clock',
+    eyebrow: 'Meu planejamento',
+    lead: 'Escolha a matéria, a turma, a sala e os horários que você leciona. Elas aparecem no Plano de Aula e na Agenda.',
+    scope: function (r) { var p = me(); return !!p && r.professorId === p.id; },
+    emptyText: 'Adicione a primeira matéria que você leciona: escolha a turma, a sala e os horários. Depois ela aparece no Plano de Aula e na Agenda.',
+    fields: [
+      { name: 'materiaId', label: 'Matéria', type: 'select', required: true, reqMsg: 'Selecione a matéria.', placeholder: 'Selecione a matéria…', options: materiaOptions },
+      { name: 'turmaId', label: 'Turma', type: 'select', required: true, half: true, reqMsg: 'Selecione a turma.', placeholder: 'Selecione…', options: turmaOptions,
+        hint: 'Do mesmo curso da matéria.',
+        validate: function (v, values) {
+          var m = D.materia(values.materiaId), t = D.turma(v);
+          return m && t && m.cursoId !== t.cursoId ? 'Esta turma é de outro curso. Escolha uma turma do mesmo curso da matéria.' : null;
+        } },
+      { name: 'sala', label: 'Sala', required: true, half: true, reqMsg: 'Informe a sala.', maxlength: 40, placeholder: 'Ex.: Laboratório 2', hint: 'Sala ou laboratório.' },
+      { name: 'horarios', label: 'Horários semanais', type: 'schedule', required: true, reqMsg: 'Adicione pelo menos um horário semanal.' }
+    ],
+    uniques: [
+      { field: 'materiaId', check: function (v, values, id) {
+        return S.all('alocacoes').some(function (a) { return a.id !== id && a.materiaId === v && a.turmaId === values.turmaId; })
+          ? 'Esta matéria já tem professor nesta turma.' : null;
+      } },
+      { field: 'horarios', check: function (v, values, id) {
+        var p = me();
+        var mine = S.all('alocacoes').filter(function (a) { return a.id !== id && p && a.professorId === p.id; });
+        var c = clash(v, mine);
+        if (c) { var m = D.materia(c.aloc.materiaId); return 'Choque de horário: você já dá ' + (m ? m.nome : 'outra aula') + ' em ' + D.horarioLabel(c.h) + '.'; }
+        var sameTurma = S.all('alocacoes').filter(function (a) { return a.id !== id && a.turmaId === values.turmaId; });
+        c = clash(v, sameTurma);
+        if (c) { var m2 = D.materia(c.aloc.materiaId); return 'Choque de horário: a turma já tem ' + (m2 ? m2.nome : 'outra aula') + ' em ' + D.horarioLabel(c.h) + '.'; }
+        return null;
+      } }
+    ],
+    search: function (r) {
+      var m = D.materia(r.materiaId), t = D.turma(r.turmaId);
+      return [m && m.nome, t && t.nome, r.sala].join(' ');
+    },
+    filters: [
+      { name: 'curso', label: 'Curso', options: cursoOptions, match: function (r, v) { var m = D.materia(r.materiaId); return !!m && m.cursoId === v; } }
+    ],
+    columns: [
+      { key: 'materia', label: 'Matéria', primary: true, sort: function (r) { var m = D.materia(r.materiaId); return m ? m.nome : ''; },
+        render: function (r) {
+          var m = D.materia(r.materiaId), t = D.turma(r.turmaId), c = m && D.curso(m.cursoId);
+          return cell(m ? m.nome : '—', (c ? esc(c.codigo) + ' · ' : '') + (t ? esc(t.nome) + ' · ' + esc(t.turno) : ''));
+        } },
+      { key: 'horarios', label: 'Horários', sort: function (r) { return (r.horarios || []).length; },
+        render: function (r) { return (r.horarios || []).map(function (h) { return '<span class="nowrap">' + esc(D.horarioLabel(h)) + '</span>'; }).join('<br>'); } },
+      { key: 'sala', label: 'Sala', sort: function (r) { return r.sala; }, render: function (r) { return esc(r.sala); } },
+      { key: 'alunos', label: 'Alunos', sort: function (r) { return D.alunosCount(r.turmaId); },
+        render: function (r) { return countPill('user', D.alunosCount(r.turmaId), 'aluno', 'alunos'); } },
+      { key: 'plano', label: 'Plano de aula', sort: function (r) { return (r.plano || []).length; },
+        render: function (r) {
+          var n = (r.plano || []).length;
+          return '<a class="plan-link" href="#/plano?aloc=' + esc(r.id) + '">' + I('bookOpen') + (n ? U.plural(n, 'etapa', 'etapas') : 'Montar plano') + '</a>';
+        } }
+    ],
+    defaultSort: 'materia',
+    deleteMessage: 'O plano de aula desta matéria também será excluído.',
+    beforeSave: function (values, existing) {
+      if (!existing) { values.plano = []; values.professorId = me().id; }
+      values.horarios = values.horarios.map(function (h) { return { dia: Number(h.dia), inicio: h.inicio, fim: h.fim }; });
+      return values;
+    },
+    deleteGuard: function () { return null; },
+    nameOf: function (r) {
+      var m = D.materia(r.materiaId), t = D.turma(r.turmaId);
+      return (m ? m.nome : 'Aula') + (t ? ' — ' + t.nome : '');
+    }
+  };
+
   TC.entities = E;
 })(window.TC);

@@ -25,7 +25,7 @@ TC.pages = TC.pages || {};
     return '<div class="login-card-inner">' +
       '<span class="eyebrow-pill">' + I('sparkle') + 'Protótipo navegável</span>' +
       '<h1 tabindex="-1" data-page-title>Bem-vindo ao Teacher Class</h1>' +
-      '<p class="login-lead">Escolha um perfil de professor para entrar.</p>' +
+      '<p class="login-lead">Escolha um professor de exemplo para explorar o sistema com dados prontos, ou cadastre-se para começar do zero.</p>' +
       '<ul class="profile-list" aria-label="Perfis de demonstração">' + profileList() + '</ul>' +
       '<div class="or-sep"><span>ou</span></div>' +
       '<button type="button" class="btn btn-lg btn-block" data-signup>' + I('userPlus') + 'Cadastrar-se como professor</button>' +

@@ -38,14 +38,17 @@ TC.pages = TC.pages || {};
   }
 
   function eventHtml(a, compact) {
-    return '<a class="ev cs ' + TC.domain.cursoStyle(a.curso.id) + '" href="#/plano?aloc=' + esc(a.aloc.id) + '"' +
+    var n = TC.aulaDia.nota(a);
+    return '<button type="button" class="ev cs ' + TC.domain.cursoStyle(a.curso.id) + (n ? ' has-note' : '') + '" data-aula="' + TC.aulaDia.attr(a) + '"' +
       (compact ? '' : ' style="top:' + a.top + 'px;height:' + a.height + 'px"') + '>' +
       '<span class="ev-stripe pattern-fill" aria-hidden="true"></span>' +
       '<span class="ev-body">' +
       '<span class="ev-time">' + I('clock') + a.inicio + '–' + a.fim + '<span class="ev-code">' + esc(a.curso.codigo) + '</span></span>' +
       '<span class="ev-title">' + esc(a.materia.nome) + '</span>' +
       '<span class="ev-meta">' + esc(a.turma.nome) + ' · ' + esc(a.sala) + '</span>' +
-      '</span><span class="sr-only">. Abrir plano de aula</span></a>';
+      (n ? '<span class="ev-note">' + I('edit') + '<span>' + esc(n.tema) + '</span></span>'
+        : '<span class="ev-plan">' + I('plus') + 'Planejar</span>') +
+      '</span><span class="sr-only">' + (n ? '. Ver ou editar o planejamento' : '. Planejar esta aula') + '</span></button>';
   }
 
   TC.pages.agenda = function (root, query) {
@@ -68,8 +71,8 @@ TC.pages = TC.pages || {};
       var anyAloc = D.alocacoesDoProfessor(prof.id).length > 0;
 
       var head = TC.ui.pageHead({
-        eyebrow: 'Planejamento', eyebrowIcon: 'calendar', title: 'Agenda Semanal',
-        lead: 'Suas aulas de segunda a sábado, com matéria, turma, horário e sala.'
+        eyebrow: 'Meu planejamento', eyebrowIcon: 'calendar', title: 'Agenda Semanal',
+        lead: 'Suas aulas de segunda a sábado. Clique em uma aula para anotar o que você vai fazer nela.'
       });
 
       var nav = '<div class="week-nav" role="group" aria-label="Navegar entre semanas">' +
@@ -96,8 +99,8 @@ TC.pages = TC.pages || {};
       if (!anyAloc) {
         body = '<section class="card">' + TC.ui.emptyState({
           illus: 'calendar', title: 'Sua agenda está vazia',
-          text: 'Ainda não há matérias atribuídas a você. Quando a coordenação definir suas turmas e horários, as aulas aparecerão aqui.',
-          action: '<a class="btn" href="#/materias">' + I('book') + 'Ver matérias cadastradas</a>'
+          text: 'Adicione as matérias e turmas que você leciona, com os horários de cada uma. Elas aparecem aqui de segunda a sábado.',
+          action: '<a class="btn btn-primary" href="#/aulas?new=1">' + I('plus') + 'Adicionar minha primeira aula</a>'
         }) + '</section>';
       } else if (!aulas.length) {
         body = '<section class="card">' + TC.ui.emptyState({
@@ -164,6 +167,13 @@ TC.pages = TC.pages || {};
     }
 
     root.addEventListener('click', function (e) {
+      var ev = e.target.closest('[data-aula]');
+      if (ev) {
+        var aula = TC.aulaDia.find(prof.id, ev.getAttribute('data-aula'));
+        var sel = '[data-aula="' + ev.getAttribute('data-aula') + '"]';
+        if (aula) TC.aulaDia.open(aula, function () { paint(); setTimeout(function () { var b = root.querySelector('.agenda-views:not(.view-lista) .agenda-grid ' + sel + ', .view-lista .agenda-list ' + sel); if (b) b.focus(); }, 260); });
+        return;
+      }
       var w = e.target.closest('[data-week]');
       if (w) {
         var v = Number(w.getAttribute('data-week'));

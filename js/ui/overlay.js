@@ -143,6 +143,10 @@ window.TC = window.TC || {};
       '<div><span class="t-title"><span class="sr-only">' + prefix + '</span>' + esc(title) + '</span>' +
       (message ? '<span class="t-msg">' + esc(message) + '</span>' : '') + '</div>' +
       '<button type="button" class="icon-btn" aria-label="Fechar notificação">' + I('x') + '</button>';
+    // A new success or error replaces old error toasts, so a fixed problem doesn't keep showing.
+    if (type !== 'info') {
+      Array.prototype.forEach.call(host.querySelectorAll('.toast-error'), function (old) { old.remove(); });
+    }
     host.appendChild(el);
     var timer;
     function dismiss() {
