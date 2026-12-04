@@ -50,7 +50,6 @@
   --btn-fg: #fff;
   --btn-border: transparent;
 }
-:root[data-theme="dark"] .btn-danger { --btn-fg: #1A0F12; }
 .btn-danger:hover { border-color: transparent; filter: brightness(1.06); }
 
 .btn-ghost {
@@ -85,9 +84,6 @@
 .icon-btn-sm { width: 34px; height: 34px; border-radius: 9px; }
 .icon-btn-sm svg { width: 17px; height: 17px; }
 
-.theme-toggle .icon-moon { display: none; }
-:root[data-theme="dark"] .theme-toggle .icon-sun { display: none; }
-:root[data-theme="dark"] .theme-toggle .icon-moon { display: block; }
 
 .kbd {
   display: inline-flex;
@@ -306,9 +302,6 @@
   background-position: right 12px center;
   background-size: 16px;
 }
-:root[data-theme="dark"] .select {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23A5AFCE' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-}
 .input::placeholder, .textarea::placeholder { color: var(--text-muted); opacity: .85; }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--text-muted); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible,
@@ -467,7 +460,7 @@ th[aria-sort] .th-sort svg { opacity: 1; color: var(--accent-ink); }
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
-.data-table tbody tr { transition: background-color var(--dur-fast) var(--ease); }
+.data-table tbody tr { transition: background-color var(--dur-fast) var(--ease); cursor: pointer; }
 .data-table tbody tr:hover { background: var(--surface-2); }
 .data-table tbody tr:last-child td { border-bottom: 0; }
 .data-table .cell-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
@@ -830,3 +823,36 @@ th[aria-sort] .th-sort svg { opacity: 1; color: var(--accent-ink); }
 .inline-alert svg { width: 18px; height: 18px; color: var(--info-ink); margin-top: 2px; }
 .inline-alert.warn { background: var(--warning-soft); }
 .inline-alert.warn svg { color: var(--warning-ink); }
+
+/* Mobile "Mais" sheet: cadastros as a 2-column grid */
+.sheet-grid { grid-template-columns: 1fr 1fr; }
+.sheet-grid .sheet-link { padding: 10px; font-size: .9rem; }
+
+.logo-img { display: block; max-width: 100%; height: auto; }
+
+/* ---------- Minhas Aulas: link to the lesson plan inside a row ---------- */
+.plan-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-ink);
+  font-size: .82rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.plan-link svg { width: 15px; height: 15px; }
+.plan-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.sheet-list + .sheet-title { margin-top: 14px; }
+
+/* ---------- "Planejar aula" side panel ---------- */
+.aula-ctx { display: grid; gap: 10px; margin-bottom: 18px; }
+.aula-when, .aula-where { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 600; }
+.aula-when svg { width: 17px; height: 17px; color: var(--accent-ink); }
+.aula-where { font-weight: 500; color: var(--text-muted); }
+.aula-etapa { display: grid; gap: 4px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: .88rem; }
+.aula-etapa > span { color: var(--text-muted); }
+.aula-etapa-label { display: inline-flex; align-items: center; gap: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.aula-etapa-label svg { width: 14px; height: 14px; }
+.aula-etapa .linkish { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; color: var(--accent-ink); font-weight: 700; text-decoration: none; }
+.aula-etapa .linkish svg { width: 14px; height: 14px; }
+.aula-etapa .linkish:hover { text-decoration: underline; }
+.btn-danger-ghost { --btn-bg: transparent; --btn-border: transparent; --btn-fg: var(--danger-ink); box-shadow: none; }
+.btn-danger-ghost:hover { --btn-bg: var(--danger-soft); border-color: transparent; box-shadow: none; }
+.footer-spacer { margin-right: auto; }

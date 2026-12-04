@@ -35,6 +35,7 @@ window.TC = window.TC || {};
     var q = U.normalize(st.q);
     var terms = q ? q.split(/\s+/) : [];
     var list = TC.store.all(cfg.collection).filter(function (r) {
+      if (cfg.scope && !cfg.scope(r)) return false;
       if (terms.length) {
         var hay = U.normalize(cfg.search(r));
         if (!terms.every(function (t) { return hay.indexOf(t) >= 0; })) return false;
@@ -116,7 +117,7 @@ window.TC = window.TC || {};
       }
 
       root.innerHTML = TC.ui.pageHead({
-        eyebrow: 'Cadastros', eyebrowIcon: cfg.icon, title: cfg.title, lead: esc(cfg.lead),
+        eyebrow: cfg.eyebrow || 'Cadastros da instituição', eyebrowIcon: cfg.icon, title: cfg.title, lead: esc(cfg.lead),
         actions: '<button type="button" class="btn btn-primary" data-new>' + I('plus') + esc(w.novo) + '</button>'
       }) +
         '<section class="card list-card" aria-labelledby="list-title">' +
@@ -131,17 +132,18 @@ window.TC = window.TC || {};
 
       function paint() {
         var list = rows(cfg, st);
-        var total = TC.store.count(cfg.collection);
+        var total = cfg.scope ? TC.store.all(cfg.collection).filter(cfg.scope).length : TC.store.count(cfg.collection);
         var filtered = st.q || Object.keys(st.filters).some(function (k) { return st.filters[k]; });
+        var plural = cfg.pluralLabel || (cfg.singular === 'matéria' ? 'matérias' : cfg.title.toLowerCase());
         countEl.textContent = filtered
           ? U.plural(list.length, 'resultado', 'resultados') + ' de ' + total
-          : U.plural(total, cfg.singular + ' ' + w.cadastrado, (cfg.singular === 'matéria' ? 'matérias' : cfg.title.toLowerCase()) + ' ' + w.cadastrado + 's');
+          : U.plural(total, cfg.singular + ' ' + w.cadastrado, plural + ' ' + w.cadastrado + 's');
         clearEl.innerHTML = filtered ? '<button type="button" class="linkish" data-clear>Limpar filtros</button>' : '';
 
         if (!total) {
           listEl.innerHTML = TC.ui.emptyState({
             illus: 'folder', title: w.nenhum + ' ' + w.cadastrado + ' ainda',
-            text: 'Comece cadastrando ' + (cfg.gender === 'f' ? 'a primeira ' : 'o primeiro ') + cfg.singular + '. Leva menos de um minuto.',
+            text: cfg.emptyText || 'Comece cadastrando ' + (cfg.gender === 'f' ? 'a primeira ' : 'o primeiro ') + cfg.singular + '. Leva menos de um minuto.',
             action: '<button type="button" class="btn btn-primary" data-new>' + I('plus') + esc(w.novo) + '</button>'
           });
         } else if (!list.length) {
@@ -246,7 +248,14 @@ window.TC = window.TC || {};
 
       root.addEventListener('click', function (e) {
         var t = e.target.closest('[data-new], [data-edit], [data-delete], [data-sort], [data-clear]');
-        if (!t) return;
+        if (!t) {
+          // Mouse convenience: clicking anywhere on a row opens it (keyboard users have the Edit button)
+          var row = e.target.closest('tbody tr[data-id]');
+          if (row && !e.target.closest('a, button') && !String(window.getSelection())) {
+            openForm(TC.store.get(cfg.collection, row.getAttribute('data-id')));
+          }
+          return;
+        }
         if (t.hasAttribute('data-new')) openForm(null);
         else if (t.hasAttribute('data-edit')) openForm(TC.store.get(cfg.collection, t.getAttribute('data-edit')));
         else if (t.hasAttribute('data-delete')) remove(TC.store.get(cfg.collection, t.getAttribute('data-delete')));
